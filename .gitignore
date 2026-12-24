@@ -15,3 +15,8 @@ npm-debug.log*
 
 # Heruntergeladene OpenStreetMap-Auszüge (hunderte MB, jederzeit neu ladbar)
 .osm/
+
+# Lokale Agenten-Skills
+.agents/
+.claude/skills/
+skills-lock.json
