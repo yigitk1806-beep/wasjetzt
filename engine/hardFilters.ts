@@ -4,7 +4,7 @@ import type { Place, WeatherSlice } from '@/types/domain';
 import { BUDGET_MAX_LEVEL } from './budget';
 import { fitsTimeOfDay } from './timeOfDay';
 import type { PlanContext } from './types';
-import { isWeatherBlocked } from './weatherRules';
+import { brauchtTageslicht, DAEMMERUNG_MIN, isWeatherBlocked, sunsetOn } from './weatherRules';
 
 export type FilterInput = {
   place: Place;
@@ -128,6 +128,20 @@ export function passesHardFilters(input: FilterInput): FilterResult {
   // 6. Wetter
   if (isWeatherBlocked(place, weatherAtStart)) {
     return { ok: false, reason: 'weather' };
+  }
+
+  // 6b. Tageslicht. Ein Park, eine Minigolfanlage, ein Aussichtspunkt im
+  //     Dunkeln ist kein Erlebnis – und im November geht die Sonne in Berlin
+  //     um kurz nach vier unter. Am 14.11.2026 schlug die App Minigolf von
+  //     15:15 bis 16:25 vor, also halb im Dunkeln. Touren hatten die Regel
+  //     schon; normale Pläne jetzt auch. Der Sonnenuntergang kommt aus der
+  //     Wettervorhersage, mit 20 Minuten Dämmerung. Fehlt er, wird nicht
+  //     geraten und nicht gesperrt.
+  if (brauchtTageslicht(place)) {
+    const sunset = sunsetOn(ctx.weather, start, ctx.tzOffsetMin);
+    if (sunset && end.getTime() > sunset.getTime() + DAEMMERUNG_MIN * 60_000) {
+      return { ok: false, reason: 'dark' };
+    }
   }
 
   // 7. Harte Abneigung des Nutzers

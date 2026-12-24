@@ -1,4 +1,5 @@
-import type { Category, Place, Season, WeatherSlice } from '@/types/domain';
+import type { Category, Place, Season, WeatherForecast, WeatherSlice } from '@/types/domain';
+import { localDayDiff } from '@/lib/time';
 
 export type WeatherMode = 'wet' | 'cold' | 'hot' | 'pleasant' | 'neutral';
 
@@ -91,4 +92,36 @@ export function weatherEmoji(slice: WeatherSlice | null): string {
     default:
       return '🌡️';
   }
+}
+
+/**
+ * Sonnenuntergang am Tag des Zeitpunkts – ein Plan für morgen braucht den
+ * von morgen. Kommt aus der Wettervorhersage (Open-Meteo), wird also nicht
+ * geschätzt. `null`, wenn die Vorhersage keinen liefert.
+ */
+export function sunsetOn(
+  weather: Pick<WeatherForecast, 'sunsetISO' | 'sunsetsISO'>,
+  date: Date,
+  tzOffsetMin: number,
+): Date | null {
+  const passend = (weather.sunsetsISO ?? []).find(
+    (iso) => localDayDiff(new Date(iso), date, tzOffsetMin) === 0,
+  );
+  const iso = passend ?? weather.sunsetISO;
+  return iso ? new Date(iso) : null;
+}
+
+/**
+ * Dämmerung: So lange nach Sonnenuntergang ist es draußen noch hell genug
+ * für einen Spaziergang. Etwa die bürgerliche Dämmerung in Mitteleuropa.
+ */
+export const DAEMMERUNG_MIN = 20;
+
+/**
+ * Draußen, aber abends üblich und beleuchtet: Biergarten, Streetfood-Markt.
+ * Ein Park oder eine Minigolfanlage im Dunkeln ist dagegen kein Vorschlag.
+ */
+export function brauchtTageslicht(place: Place): boolean {
+  if (place.indoorOutdoor !== 'outdoor') return false;
+  return place.category !== 'food' && place.category !== 'bar';
 }

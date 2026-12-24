@@ -1,12 +1,12 @@
 import { estimateTravelMinutes, haversineMeters } from '@/lib/geo';
 import { shortId } from '@/lib/id';
-import { formatClock, isOpenDuring, localDayDiff, localHour } from '@/lib/time';
+import { formatClock, isOpenDuring, localHour } from '@/lib/time';
 import type { Coordinates, Place, Plan, PlanStep, SightTheme } from '@/types/domain';
 import { assemblePlan, homeLeg, roundToFive, weatherAt } from './planBuilder';
 import { begruendung, note, type ReasonKey } from './texts';
 import type { PlanContext } from './types';
 import { fitsTimeOfDay } from './timeOfDay';
-import { isWeatherBlocked, weatherFit, weatherModeOf } from './weatherRules';
+import { isWeatherBlocked, sunsetOn, weatherFit, weatherModeOf } from './weatherRules';
 
 /**
  * Besichtigungstouren.
@@ -217,13 +217,9 @@ function gleicherOrt(a: Place, b: Place): boolean {
   return gemeinsam >= 6;
 }
 
-/** Sonnenuntergang am Tag des Zeitpunkts – ein Plan für morgen braucht den von morgen. */
-function sunsetOn(ctx: PlanContext, date: Date): Date | null {
-  const passend = (ctx.weather.sunsetsISO ?? []).find(
-    (iso) => localDayDiff(new Date(iso), date, ctx.tzOffsetMin) === 0,
-  );
-  const iso = passend ?? ctx.weather.sunsetISO;
-  return iso ? new Date(iso) : null;
+/** Sonnenuntergang am Tag des Zeitpunkts – gemeinsam mit den normalen Plänen. */
+function sunsetOnCtx(ctx: PlanContext, date: Date): Date | null {
+  return sunsetOn(ctx.weather, date, ctx.tzOffsetMin);
 }
 
 /**
@@ -268,7 +264,7 @@ export function tourStopFits(
   if (isWeatherBlocked(place, weatherAt(ctx.weather, arrive.toISOString()))) return false;
 
   // Draußen braucht es Tageslicht, um etwas zu sehen.
-  const sunset = sunsetOn(ctx, arrive);
+  const sunset = sunsetOnCtx(ctx, arrive);
   if (place.indoorOutdoor === 'outdoor' && sunset && leave > sunset) return false;
 
   return true;
