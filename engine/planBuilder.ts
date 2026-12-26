@@ -1,4 +1,5 @@
 import { estimateTravelMinutes, haversineMeters, searchRadiusMeters } from '@/lib/geo';
+import { merkeOrt, schonVerplant, verplanteOrte } from './gleicherOrt';
 import { shortId } from '@/lib/id';
 import {
   dayPartOf,
@@ -316,7 +317,7 @@ function buildSteps(ctx: PlanContext, profile: VariantProfile): BuildResult {
 
     steps.push(picked.step);
     usedReasons.push(picked.step.reasonKey ?? picked.step.reason);
-    usedPlaceIds.add(picked.step.place.id);
+    merkeOrt(usedPlaceIds, picked.step.place);
     usedCategories.push(picked.step.place.category);
     cursor = new Date(picked.step.endISO);
     location = picked.step.place.location;
@@ -523,8 +524,8 @@ function pickFromPool(
   let best: Picked | null = null;
 
   for (const place of ctx.pool) {
-    if (input.usedPlaceIds.has(place.id)) continue;
-    if (input.excludeIds?.has(place.id)) continue;
+    if (schonVerplant(input.usedPlaceIds, place)) continue;
+    if (input.excludeIds && schonVerplant(input.excludeIds, place)) continue;
     if (!roles.includes(place.category)) continue;
     // Ein Denkmal ist kein Programmpunkt. Reine Sehenswürdigkeiten kommen
     // nur in den Plan, wenn jemand ausdrücklich danach gefragt hat – sonst
@@ -1205,8 +1206,8 @@ export function replaceStep(
     : ctx.request.origin;
   const spentMin = before.reduce((sum, s) => sum + (s.price.perPerson?.min ?? 0), 0);
 
-  const exclude = new Set(plan.steps.map((s) => s.place.id));
-  const usedPlaceIds = new Set(before.map((s) => s.place.id));
+  const exclude = verplanteOrte(plan.steps.map((s) => s.place));
+  const usedPlaceIds = verplanteOrte(before.map((s) => s.place));
 
   const adjustedSlot: Slot = applyHintToSlot(slot, hint);
 

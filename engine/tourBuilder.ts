@@ -1,4 +1,5 @@
 import { estimateTravelMinutes, haversineMeters } from '@/lib/geo';
+import { merkeOrt, schonVerplant, verplanteOrte } from './gleicherOrt';
 import { shortId } from '@/lib/id';
 import { formatClock, isOpenDuring, localHour } from '@/lib/time';
 import type { Coordinates, Place, Plan, PlanStep, SightTheme } from '@/types/domain';
@@ -276,7 +277,7 @@ function pickNextSight(options: PickOptions): Pick | null {
   let best: Pick | null = null;
 
   for (const place of candidates) {
-    if (used.has(place.id)) continue;
+    if (schonVerplant(used, place)) continue;
     if (options.onlyIndoor && place.indoorOutdoor === 'outdoor') continue;
     if (options.besucht?.some((b) => gleicherOrt(b, place))) continue;
 
@@ -361,7 +362,7 @@ function pickBreak(
   let best: Pick | null = null;
 
   for (const place of ctx.pool) {
-    if (used.has(place.id)) continue;
+    if (schonVerplant(used, place)) continue;
     // Auch eine Kaffeepause kommt nie aus den Demo-Daten.
     if (place.source === 'mock') continue;
     if (!wanted.includes(place.category)) continue;
@@ -570,7 +571,7 @@ function routeTour(ctx: PlanContext, settings: TourSettings): PlanStep[] {
       const pause = pickBreak(ctx, from, cursor, used, tourEnd);
       if (pause) {
         steps.push(pause.step);
-        used.add(pause.step.place.id);
+        merkeOrt(used, pause.step.place);
         cursor = new Date(pause.step.endISO);
         from = pause.location;
         lastBreak = cursor;
@@ -595,7 +596,7 @@ function routeTour(ctx: PlanContext, settings: TourSettings): PlanStep[] {
     if (!next) break;
 
     steps.push(next.step);
-    used.add(next.step.place.id);
+    merkeOrt(used, next.step.place);
     kinds.set(next.step.place.kind, (kinds.get(next.step.place.kind) ?? 0) + 1);
     cursor = new Date(next.step.endISO);
     from = next.location;
@@ -624,7 +625,7 @@ export function replaceTourStop(
   const before = plan.steps.slice(0, index);
   const cursor = before.length ? new Date(before[before.length - 1].endISO) : new Date(ctx.start);
   const from = before.length ? before[before.length - 1].place.location : ctx.request.origin;
-  const used = new Set(plan.steps.map((s) => s.place.id));
+  const used = verplanteOrte(plan.steps.map((s) => s.place));
   const tourEnd = new Date(plan.endISO).getTime() > ctx.latestEnd.getTime()
     ? new Date(plan.endISO)
     : ctx.latestEnd;
