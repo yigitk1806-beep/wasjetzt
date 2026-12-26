@@ -8,6 +8,7 @@ Stand 26.12.2026. Live ist `2ea28e4`. Nichts davon geht ohne dein OK live.
 |---|---|---|
 | `fix/kopf-weg` | Tageslicht-Regel + Test in CI | ja, CI grün |
 | `feat/extras` (baut auf `fix/kopf-weg` auf) | Kalender-Export, Link-Vorschaubild, App-Icon, Manifest, iOS-Hülle (`mobile/`) | ja |
+| `feat/gruppenchat` (baut auf `feat/extras` auf) | Gruppenchat, Mitteilungen, Next.js-Sicherheitsupdate, kein Ort doppelt im Plan | ja |
 | `feat/rechtstexte` | Impressum, Datenschutz, Fußzeile, Adress-Schutz | **nein, nur lokal** |
 
 Livegang = beide Branches nach `main` zusammenführen und pushen.
@@ -45,6 +46,23 @@ Routing** leitet an dein bestehendes Postfach weiter.
 Antworten *als* info@wasjetzt.de geht damit noch nicht (nur Empfang). Fürs
 Impressum reicht Empfang. Senden später z. B. über Zoho Mail Free oder ein
 Postfach beim Domain-Anbieter.
+
+## Für Mitteilungen im Gruppenchat: VAPID-Schlüssel
+
+Ohne diese Schlüssel läuft der Chat, aber kein Handy klingelt.
+
+1. Einmal ausführen (erzeugt ein Schlüsselpaar, nur in deinem Terminal):
+   `npx web-push generate-vapid-keys`
+2. In Vercel → Projekt wasjetzt → Settings → Environment Variables (Production
+   und Preview) anlegen:
+   - `VAPID_PUBLIC_KEY` = Public Key
+   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` = derselbe Public Key
+   - `VAPID_PRIVATE_KEY` = Private Key (als „Sensitive“ markieren)
+3. Neu deployen. Den Private Key nirgends sonst speichern und nie in den Chat kopieren.
+
+Auf dem iPhone klingelt es nur, wenn WasJetzt über Safari → Teilen →
+„Zum Home-Bildschirm“ installiert und von dort geöffnet wird (iOS 16.4+).
+Android, Windows und Mac gehen direkt im Browser.
 
 ## Danach
 

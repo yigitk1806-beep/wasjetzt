@@ -74,7 +74,17 @@ der Hülle läuft). Ich würde sie vor dem ersten Einreichen einbauen.
 - **Erhobene Daten:** Genauer Standort – Zweck „App-Funktionalität“, **nicht**
   mit der Identität verknüpft, kein Tracking. (Der Plan mit Startpunkt liegt
   7 Tage in der Datenbank, ohne Namen oder Konto.)
+- **Sonstige Nutzerinhalte** (Gruppenchat-Nachrichten und selbst gewählter
+  Anzeigename) – Zweck „App-Funktionalität“, nicht mit der Identität
+  verknüpft, kein Tracking, nach 7 Tagen gelöscht.
 - Sonst nichts: keine Kontaktdaten, keine Kennungen, keine Analyse.
+
+**Mitteilungen in der iOS-App:** Web-Push funktioniert auf dem iPhone nur in
+Safari als Home-Bildschirm-App (iOS 16.4+), nicht in der Capacitor-Hülle.
+Für Mitteilungen in der App-Store-Version braucht es `@capacitor/push-notifications`
+mit Apple Push (APNs-Schlüssel aus deinem Developer-Konto) – das ist ein
+eigener Ausbauschritt nach dem ersten Einreichen. Gleichzeitig ist es das
+stärkste Argument gegen Richtlinie 4.2.
 
 ## Was ich nicht vorbereiten konnte
 
