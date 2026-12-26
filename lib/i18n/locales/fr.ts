@@ -308,6 +308,8 @@ export const fr: Dictionary = {
     title: 'Partager le plan',
     intro: 'Toute personne qui ouvre le lien voit le plan tout de suite – sans inscription.',
     email: 'E-mail',
+    calendar: 'Ajouter au calendrier',
+    calendarHint: 'Chaque étape en rendez-vous – avec l’heure et le lieu.',
     validUntil: (date) => `Le lien fonctionne jusqu’au ${date}.`,
   },
 

@@ -101,6 +101,20 @@ export function ShareSheet({ plan, open, onClose }: Props) {
         </span>
       </button>
 
+      <a
+        href={`/api/plan/${plan.id}/kalender`}
+        download={`wasjetzt-${plan.id}.ics`}
+        className="tap mt-3 flex w-full items-center gap-3 rounded-2xl bg-canvas-sunk px-4 py-3.5"
+      >
+        <span className="text-xl" aria-hidden>
+          📅
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[0.88rem] font-semibold text-ink">{t.share.calendar}</span>
+          <span className="block text-[0.78rem] text-ink-muted">{t.share.calendarHint}</span>
+        </span>
+      </a>
+
       {plan.expiresAtISO ? (
         <p className="mt-4 text-[0.76rem] leading-relaxed text-ink-faint">
           {t.share.validUntil(

@@ -1,10 +1,30 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getPlanStore } from '@/db/planStore';
 import { PlanView } from '@/components/plan/PlanView';
 import { TourView } from '@/components/tour/TourView';
 import { requestDictionary } from '@/lib/i18n/server';
+import { planSummary, planTitle } from '@/lib/i18n/format';
 
 export const dynamic = 'force-dynamic';
+
+/** Titel und Satz für die Link-Vorschau; das Bild liefert opengraph-image.tsx. */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const plan = await getPlanStore().get(id);
+  if (!plan) return { title: 'WasJetzt', robots: { index: false } };
+  const t = await requestDictionary();
+  const title = `${planTitle(t, plan)} – WasJetzt`;
+  const description = planSummary(t, plan);
+  return {
+    title,
+    description,
+    // Pläne sind privat geteilte Links, keine Suchmaschinen-Seiten.
+    robots: { index: false, follow: false },
+    openGraph: { title, description, type: 'website', siteName: 'WasJetzt' },
+    twitter: { card: 'summary_large_image', title, description },
+  };
+}
 
 export default async function PlanPage({
   params,

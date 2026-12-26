@@ -308,6 +308,8 @@ export const es: Dictionary = {
     title: 'Compartir plan',
     intro: 'Quien abra el enlace ve el plan al instante – sin registrarse.',
     email: 'Correo',
+    calendar: 'Añadir al calendario',
+    calendarHint: 'Cada parada como evento, con hora y lugar.',
     validUntil: (date) => `El enlace funciona hasta el ${date}.`,
   },
 

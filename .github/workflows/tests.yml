@@ -61,6 +61,9 @@ jobs:
       - name: Keine Draussen-Aktivitaeten nach der Daemmerung
         run: node --import ./infra/aliasHaken.mjs --experimental-strip-types infra/tests/tageslicht.mts
 
+      - name: Kalender-Export
+        run: node --import ./infra/aliasHaken.mjs --experimental-strip-types infra/tests/kalender.mts
+
       # Der Berlin-Auszug wird eine Woche zwischengespeichert, damit nicht
       # jeder Push 95 MB bei Geofabrik abholt – gespendete Infrastruktur.
       - name: Woche bestimmen

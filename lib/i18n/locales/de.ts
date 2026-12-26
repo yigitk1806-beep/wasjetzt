@@ -327,6 +327,8 @@ export const de = {
     title: 'Plan teilen',
     intro: 'Wer den Link öffnet, sieht den Plan sofort – ganz ohne Anmeldung.',
     email: 'E-Mail',
+    calendar: 'Im Kalender eintragen',
+    calendarHint: 'Alle Stationen als Termine – mit Uhrzeit und Ort.',
     validUntil: (date: string) => `Der Link funktioniert bis ${date} Uhr.`,
   },
 

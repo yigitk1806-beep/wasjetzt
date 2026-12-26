@@ -308,6 +308,8 @@ export const en: Dictionary = {
     title: 'Share plan',
     intro: 'Anyone who opens the link sees the plan straight away – no sign-up needed.',
     email: 'Email',
+    calendar: 'Add to calendar',
+    calendarHint: 'Every stop as an event – with time and place.',
     validUntil: (date) => `The link works until ${date}.`,
   },
 

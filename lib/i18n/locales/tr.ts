@@ -308,6 +308,8 @@ export const tr: Dictionary = {
     title: 'Planı paylaş',
     intro: 'Bağlantıyı açan herkes planı hemen görür – kayıt gerekmez.',
     email: 'E-posta',
+    calendar: 'Takvime ekle',
+    calendarHint: 'Her durak saat ve yeriyle bir etkinlik olarak.',
     validUntil: (date) => `Bağlantı ${date} tarihine kadar geçerli.`,
   },
 
