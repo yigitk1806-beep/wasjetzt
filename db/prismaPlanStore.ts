@@ -69,6 +69,10 @@ export class PrismaPlanStore implements PlanStore {
    */
   async update(id: string, mutate: (plan: Plan) => Plan): Promise<Plan | null> {
     return client().$transaction(async (tx) => {
+      // Zeile sperren, bis die Änderung geschrieben ist: Schreiben zwei
+      // Leute gleichzeitig in den Chat, würde sonst eine Nachricht die
+      // andere überschreiben (beide lesen denselben Stand).
+      await tx.$queryRaw`SELECT id FROM "Plan" WHERE id = ${id} FOR UPDATE`;
       const row = await tx.plan.findUnique({ where: { id } });
       if (!row || row.expiresAt.getTime() < Date.now()) return null;
 

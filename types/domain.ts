@@ -333,6 +333,10 @@ export type Plan = {
   notes: PlanNote[];
   meetingPoint?: MeetingPoint;
   participants: Participant[];
+  /** Gruppenchat, die jüngsten Nachrichten zuletzt. */
+  chat?: ChatMessage[];
+  /** Mitteilungs-Abos der Teilnehmer – verlässt den Server nie. */
+  pushAbos?: PushAbo[];
   /** true, wenn mindestens ein Schritt aus Mock-Daten stammt. */
   containsMockData: boolean;
   /**
@@ -392,6 +396,28 @@ export type Participant = {
   };
   /** Optionale Stimme beim Gruppenvoting. */
   vote?: Category | null;
+  /**
+   * Nur auf dem Server: Wer dieses Geheimnis kennt, darf als diese Person
+   * schreiben und Mitteilungen bestellen. Verlässt den Server nie – siehe
+   * `lib/planOeffentlich.ts`.
+   */
+  geheim?: string;
+};
+
+/** Eine Nachricht im Gruppenchat eines Plans. */
+export type ChatMessage = {
+  id: string;
+  participantId: string;
+  name: string;
+  text: string;
+  atISO: string;
+};
+
+/** Web-Push-Abo eines Teilnehmers. Nur auf dem Server. */
+export type PushAbo = {
+  participantId: string;
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
 };
 
 export type BudgetPreset = 'free' | 'low' | 'medium' | 'high' | 'any';

@@ -14,10 +14,15 @@ import type { PlanStore } from './planStore';
  * sie nicht), greift der Spiegel.
  */
 export class FallbackPlanStore implements PlanStore {
-  constructor(
-    private readonly primary: PlanStore,
-    private readonly mirror: PlanStore,
-  ) {}
+  // Ausgeschriebene Felder statt Parameter-Eigenschaften: So laden auch die
+  // Tests unter Node (reines Typen-Entfernen) diese Datei.
+  private readonly primary: PlanStore;
+  private readonly mirror: PlanStore;
+
+  constructor(primary: PlanStore, mirror: PlanStore) {
+    this.primary = primary;
+    this.mirror = mirror;
+  }
 
   /**
    * Warum der letzte Schreibversuch scheiterte – als kurze Einordnung, nie

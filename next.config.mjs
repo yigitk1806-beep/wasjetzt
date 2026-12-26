@@ -28,7 +28,17 @@ const nextConfig = {
     optimizePackageImports: ['motion'],
   },
   async headers() {
-    return [{ source: '/(.*)', headers: SICHERHEITS_HEADER }];
+    return [
+      { source: '/(.*)', headers: SICHERHEITS_HEADER },
+      // Der Service Worker für Mitteilungen muss immer frisch geladen werden.
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+        ],
+      },
+    ];
   },
 };
 

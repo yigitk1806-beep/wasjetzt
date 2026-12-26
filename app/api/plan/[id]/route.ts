@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { oeffentlich } from '@/lib/planOeffentlich';
 import { getPlanStore } from '@/db/planStore';
 
 export const runtime = 'nodejs';
@@ -13,7 +14,7 @@ export async function GET(
   if (!plan) {
     return NextResponse.json({ error: 'not-found' }, { status: 404 });
   }
-  return NextResponse.json({ plan });
+  return NextResponse.json({ plan: oeffentlich(plan) });
 }
 
 // Hier stand bis zum 11.11.2026 ein DELETE ohne jede Prüfung. Die

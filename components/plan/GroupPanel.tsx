@@ -6,6 +6,8 @@ import { Chip } from '@/components/ui/Chip';
 import { Button } from '@/components/ui/Button';
 import { formatClock } from '@/lib/time';
 import { groupAction } from '@/lib/planClient';
+import { beitreten, ladeIch } from '@/lib/gruppeClient';
+import { ChatPanel } from './ChatPanel';
 import type { Category, Plan, RsvpStatus } from '@/types/domain';
 
 const RSVP_EMOJI: Record<RsvpStatus, string> = { yes: '✅', maybe: '🤔', no: '❌' };
@@ -38,10 +40,13 @@ export function GroupPanel({ plan, onPlanChange }: Props) {
   const [name, setName] = useState('');
   const [joining, setJoining] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [nameVergeben, setNameVergeben] = useState(false);
+  // Zähler, damit der Chat nach dem Beitritt sein Geheimnis neu liest.
+  const [beitrittNr, setBeitrittNr] = useState(0);
 
   useEffect(() => {
     try {
-      setMyId(window.localStorage.getItem(storageKey(plan.id)));
+      setMyId(ladeIch(plan.id)?.id ?? window.localStorage.getItem(storageKey(plan.id)));
     } catch {
       setMyId(null);
     }
@@ -65,24 +70,18 @@ export function GroupPanel({ plan, onPlanChange }: Props) {
     const trimmed = name.trim();
     if (!trimmed) return;
     setBusy(true);
-    const updated = await groupAction(plan.id, { action: 'join', name: trimmed, rsvp: 'yes' });
+    setNameVergeben(false);
+    const ergebnis = await beitreten(plan.id, trimmed);
     setBusy(false);
-    if (!updated) return;
-
-    const created = updated.participants.find(
-      (p) => p.name.toLowerCase() === trimmed.toLowerCase(),
-    );
-    if (created) {
-      try {
-        window.localStorage.setItem(storageKey(plan.id), created.id);
-      } catch {
-        /* ohne Speicher funktioniert es auch, nur ohne Wiedererkennung */
-      }
-      setMyId(created.id);
+    if ('fehler' in ergebnis) {
+      setNameVergeben(ergebnis.fehler === 'name-taken');
+      return;
     }
+    setMyId(ergebnis.ich.id);
+    setBeitrittNr((n) => n + 1);
     setJoining(false);
     setName('');
-    onPlanChange(updated);
+    onPlanChange(ergebnis.plan);
   }
 
   async function setRsvp(rsvp: RsvpStatus) {
@@ -196,7 +195,13 @@ export function GroupPanel({ plan, onPlanChange }: Props) {
             {t.group.join}
           </Button>
         </form>
-      ) : (
+      ) : null}
+      {joining && nameVergeben ? (
+        <p role="alert" className="text-[0.82rem] text-brand-700">
+          {t.group.nameTaken}
+        </p>
+      ) : null}
+      {me || joining ? null : (
         <Button variant="secondary" size="md" full onClick={() => setJoining(true)}>
           {t.group.imIn}
         </Button>
@@ -244,6 +249,9 @@ export function GroupPanel({ plan, onPlanChange }: Props) {
           </div>
         </div>
       ) : null}
+
+      {/* Chat – sichtbar, sobald jemand in der Gruppe ist. */}
+      {hasGroup ? <ChatPanel plan={plan} meId={me?.id ?? null} beitrittNr={beitrittNr} /> : null}
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { oeffentlich } from '@/lib/planOeffentlich';
 import { getPlanStore } from '@/db/planStore';
 import { createPlanContext, refinePlanRouting } from '@/engine/planBuilder';
 import { retimePlan } from '@/engine/retime';
@@ -77,7 +78,7 @@ export async function POST(
 
     const routed = await refinePlanRouting(ctx, result.plan, providers.routing);
     const saved = await store.save(routed);
-    return NextResponse.json({ plan: saved, ersetzt: result.ersetzt, weggelassen: result.weggelassen });
+    return NextResponse.json({ plan: oeffentlich(saved), ersetzt: result.ersetzt, weggelassen: result.weggelassen });
   } catch (error) {
     console.error('[api/plan/retime]', error);
     return NextResponse.json({ error: 'Verschieben fehlgeschlagen.' }, { status: 500 });

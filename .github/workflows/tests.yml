@@ -64,6 +64,12 @@ jobs:
       - name: Kalender-Export
         run: node --import ./infra/aliasHaken.mjs --experimental-strip-types infra/tests/kalender.mts
 
+      - name: Gruppenchat und Mitteilungen
+        run: node --import ./infra/aliasHaken.mjs --experimental-strip-types infra/tests/gruppenchat.mts
+
+      - name: Derselbe Ort nicht zweimal im Plan
+        run: node --import ./infra/aliasHaken.mjs --experimental-strip-types infra/tests/gleicher-ort.mts
+
       # Der Berlin-Auszug wird eine Woche zwischengespeichert, damit nicht
       # jeder Push 95 MB bei Geofabrik abholt – gespendete Infrastruktur.
       - name: Woche bestimmen

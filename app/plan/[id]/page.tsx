@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { oeffentlich } from '@/lib/planOeffentlich';
 import Link from 'next/link';
 import { getPlanStore } from '@/db/planStore';
 import { PlanView } from '@/components/plan/PlanView';
@@ -37,7 +38,7 @@ export default async function PlanPage({
   if (!plan) return <PlanNotFound t={await requestDictionary()} />;
 
   // Touren haben eine eigene Ansicht: Stationen mit Bild statt Zeitstrahl.
-  return plan.mode === 'tour' ? <TourView initialPlan={plan} /> : <PlanView initialPlan={plan} />;
+  return plan.mode === 'tour' ? <TourView initialPlan={oeffentlich(plan)} /> : <PlanView initialPlan={oeffentlich(plan)} />;
 }
 
 /** Abgelaufene oder unbekannte Links landen hier – ohne Sackgasse. */

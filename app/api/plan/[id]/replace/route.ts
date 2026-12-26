@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { oeffentlich } from '@/lib/planOeffentlich';
 import { getPlanStore } from '@/db/planStore';
 import {
   createPlanContext,
@@ -64,7 +65,7 @@ export async function POST(
 
     const routed = await refinePlanRouting(ctx, next, providers.routing);
     const saved = await store.save(routed);
-    return NextResponse.json({ plan: saved });
+    return NextResponse.json({ plan: oeffentlich(saved) });
   } catch (error) {
     console.error('[api/plan/replace]', error);
     return NextResponse.json({ error: 'Ersetzen fehlgeschlagen.' }, { status: 500 });
