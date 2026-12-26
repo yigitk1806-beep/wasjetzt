@@ -1,0 +1,17 @@
+{
+  "appId": "de.wasjetzt.app",
+  "appName": "WasJetzt",
+  "webDir": "www",
+  "server": {
+    "url": "https://wasjetzt-three.vercel.app",
+    "cleartext": false,
+    "allowNavigation": [
+      "wasjetzt-three.vercel.app"
+    ],
+    "errorPath": "index.html"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#fbf8f5"
+  }
+}

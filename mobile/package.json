@@ -1,0 +1,10 @@
+{
+  "name": "wasjetzt-ios",
+  "private": true,
+  "description": "iOS-Hülle für WasJetzt (Capacitor). Läuft getrennt von der Web-App, Vercel baut diesen Ordner nicht.",
+  "scripts": {
+    "einrichten": "npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/assets && npx cap add ios && npx capacitor-assets generate --ios",
+    "sync": "npx cap sync ios",
+    "xcode": "npx cap open ios"
+  }
+}

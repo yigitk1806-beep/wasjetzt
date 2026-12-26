@@ -1,0 +1,7 @@
+<!-- In ios/App/App/Info.plist innerhalb von <dict> einfügen. -->
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>WasJetzt nutzt deinen Standort nur, um Orte in deiner Nähe und die Wege dorthin zu planen.</string>
+<key>CFBundleDevelopmentRegion</key>
+<string>de</string>
+<key>ITSAppUsesNonExemptEncryption</key>
+<false/>

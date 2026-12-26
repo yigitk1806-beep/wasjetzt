@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fc7a3e"/>
+      <stop offset="1" stop-color="#dc4510"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- Ortsmarke: Wohin geht's jetzt? -->
+  <path d="M512 196c-131 0-236 103-236 232 0 171 236 400 236 400s236-229 236-400c0-129-105-232-236-232z" fill="#fff"/>
+  <!-- Funke in der Marke: das „jetzt“ -->
+  <path d="M512 330l26 70 70 26-70 26-26 70-26-70-70-26 70-26z" fill="#f15c1c"/>
+</svg>
